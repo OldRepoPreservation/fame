@@ -23,7 +23,7 @@ configure:1214: checking how to run the C preprocessor
 configure:1295: checking for linux/videodev.h
 configure:1328: checking for getopt_long in -lc
 configure:1408: checking for libfame-config
-configure:1443: checking for libfame - version >= 0.8.9
+configure:1443: checking for libfame - version >= 0.8.10
 configure:1544: gcc -o conftest -g -O2 -D_GNU_SOURCE -I/usr/local/include   conftest.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lfame -lpthread -lm  1>&5
 configure: In function `main':
 configure:1481: warning: assignment makes pointer from integer without a cast
