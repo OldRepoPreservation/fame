@@ -1,0 +1,57 @@
+<!doctype html public "-//W3C//DTD HTML 3.2 Final//EN">
+<html>
+<head>
+    <title>
+	FAME
+    </title>
+</head>
+<body>
+
+<! Document tracker>
+<a href="fame-2.html">Next</a>
+<a href="fame.html">Previous</a>
+<a href="fame.html">Content</a>
+<hr>
+
+<! Content>
+<font size=+2>
+<br>
+1. Introduction<br><br>
+</font>
+<p>
+First of all, FAME Ain't an Mpeg Encoder... yet. 
+Fame is not aimed at implementing every detail of the MPEG standards; the goal of this software is rather to provide an MPEG encoder fast enough to run on personnal computers in real-time, to be used for example as a VCR.
+
+FAME is based on libfame, the core video encoding library, and lame for mp3 sound support.
+FAME provides capture from video4linux device and sound capture to be sent to these two encoders.
+
+<p>libmp3lame allows fast mp3 encoding.<br>
+see the LAME project <a href="http://lame.sourceforge.net">http://lame.sourceforge.net</a>
+
+<p>libfame currently features:
+<ul>
+<li>
+    <b>a modular architecture</b><br>
+</li>
+<p>
+This allows FAME to be very flexible and expansible. Basically this means that FAME can handle multiple video formats (MPEG-1 and MPEG-4 currently), different video coders (only MPEG currently but extensible to other coders) and various motion estimation algorithms (four-step is implemented).
+<p>
+
+<li>
+    <b>MMX accelerated DCT/iDCT and motion estimation/compensation</b><br>
+</li>
+<p>
+Using the MMX capabilities of processors allows fast computing of DCT/iDCT and SAD, which are the most time consuming operation in MPEG encoding.
+<p>
+
+</ul>
+<hr>
+
+<! Document tracker>
+<a href="fame-2.html">Next</a>
+<a href="fame.html">Previous</a>
+<a href="fame.html">Content</a>
+<hr>
+
+</body>
+</html>
