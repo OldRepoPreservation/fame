@@ -46,6 +46,7 @@
 fuint32_t video_frame;
 fuint32_t audio_frame;
 fbool_t quit;
+char *profile = "mpeg1";
 pthread_t video_thread, audio_thread;
 pthread_mutex_t buffer_mutex = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t buffer_cond = PTHREAD_COND_INITIALIZER;
@@ -165,7 +166,7 @@ int parse(int argc, char *argv[])
 
       /* profile name: name of the profile to use */
       case 'P':
-	fp.profile = optarg;
+	profile = optarg;
       break;
 
       /* verbose: when set, print messages */
@@ -324,6 +325,7 @@ static void *audio_callback(void *args)
 static void *video_callback(void *args)
 {
   fame_context_t *fc;
+  fame_object_t *object;
   fame_yuv_t yuv;
   input_v4l_context_t * v4l;
   unsigned char *buffer;
@@ -333,8 +335,20 @@ static void *video_callback(void *args)
   yuv.y = (unsigned char *) malloc(fp.width*fp.height*12/8);
   yuv.u = yuv.y + fp.width*fp.height;
   yuv.v = yuv.u + fp.width*fp.height/4;
-  v4l = v4l_init(fp.width, fp.height);
-  fc = fame_open(&fp, buffer, DEFAULT_BUFFER_SIZE);
+  if(!(v4l = v4l_init(fp.width, fp.height))) return(NULL);
+  if(!(fc = fame_open())) return(NULL);
+
+  if(!strcmp(profile, "mpeg1") || !strcmp(profile, "MPEG1"))
+    object = fame_get_object(fc, "profile/mpeg1");
+  if(!strcmp(profile, "mpeg4") || !strcmp(profile, "MPEG4"))
+    object = fame_get_object(fc, "profile/mpeg4");
+  if(!strcmp(profile, "mpeg4_simple") || !strcmp(profile, "MPEG4_SIMPLE")) 
+    object = fame_get_object(fc, "profile/mpeg4/simple");
+  if(!strcmp(profile, "mpeg4_shape") || !strcmp(profile, "MPEG4_SHAPE")) 
+    object = fame_get_object(fc, "profile/mpeg4/shape");
+  if(object) fame_register(fc, "profile", object);
+
+  fame_init(fc, &fp, buffer, DEFAULT_BUFFER_SIZE);
 
   while(!quit) {
     v4l_read(v4l, yuv.y, fp.width*fp.height*12/8);
