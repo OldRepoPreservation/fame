@@ -43,7 +43,7 @@ input_v4l_context_t *v4l_init(int width, int height)
   fg_set_mode(&v4l->fg, VIDEOMODE_AUTO);
 
   /* enable audio */
-  fg_set_audio(&v4l->fg, 1);
+  fg_set_audio(&v4l->fg, 65535);
 
   return(v4l);
 }
