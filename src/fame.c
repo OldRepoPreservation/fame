@@ -68,6 +68,7 @@ fame_parameters_t fp = FAME_PARAMETERS_INITIALIZER;
 int buffer_size = DEFAULT_BUFFER_SIZE;
 int video_fd = 1;
 int audio_fd = 0;
+int audiobitrate = 64;
 
 static fbool_t init();
 static fbool_t cleanup();
@@ -89,6 +90,7 @@ int parse(int argc, char *argv[])
     {"coding",1,0,'c'},  /* coding sequence: for example "IBBPBBPBB"   */
     {"quality",1,0,'q'}, /* quality: percentage of video quality */
     {"bitrate",1,0,'b'}, /* bitrate: in bits/s, K for kilo, M for mega */
+    {"audiorate",1,0,'u'},/* audiobitrate: in bits/s, K for kile, M for mega */
     {"buffer",1,0,'B'},  /* buffer size: in bytes, K for kilo, M for mega */
     {"alpha",1,0,'a'},   /* shape quality: percentage of shape accuracy */
     {"search",1,0,'s'},  /* search range: motion estimation range */
@@ -102,7 +104,7 @@ int parse(int argc, char *argv[])
     {0,0,0,0}
   };
 #endif
-  const char * shortopts = "p:c:q:b:B:a:s:f:r:o:P:M:vh";
+  const char * shortopts = "p:c:q:b:B:a:s:f:r:o:P:M:u:vh";
 
 #ifdef _GNU_SOURCE
   while((c = getopt_long(argc,argv,shortopts,longopts,&index)) != -1)
@@ -153,6 +155,17 @@ int parse(int argc, char *argv[])
 	if(optarg[strlen(optarg)-1] == 'M' ||
 	   optarg[strlen(optarg)-1] == 'm')
 	  fp.bitrate *= 1024*1024;
+      break;
+
+      /* bitrate of audio stream */
+      case 'u':
+        audiobitrate = atoi(optarg);
+	if(optarg[strlen(optarg)-1] == 'K' ||
+	   optarg[strlen(optarg)-1] == 'k')
+	  audiobitrate *= 1024;
+	if(optarg[strlen(optarg)-1] == 'M' ||
+	   optarg[strlen(optarg)-1] == 'm')
+	  audiobitrate *= 1024*1024;
       break;
 
       /* buffer size: in bytes, K for kilo, M for mega */
@@ -299,16 +312,19 @@ void usage(char const *name)
 	  "picture size: widthxheight or CIF,SIF,QCIF");
   fprintf(stderr, "\t%s\t%s\n",
 	  "-c --coding",
-	  "coding sequence: for example \"IBBPBBPBB\"");
+	  "coding sequence: for example \"IPPPP\"");
   fprintf(stderr, "\t%s\t%s\n",
 	  "-q --quality",
 	  "quality: percentage of video quality");
   fprintf(stderr, "\t%s\t%s\n",
           "-b --bitrate",
-	  "bitrate: in bytes, K for kilo, M for mega");
+	  "bitrate: video bitrate in bits/s [K kilo, M mega]");
+  fprintf(stderr, "\t%s\t%s\n",
+          "-u --audiorate",
+ 	  "audiobitrate: mp3 bitrate in bits/s [K kilo, M mega]");
   fprintf(stderr, "\t%s\t%s\n",
           "-B --buffer",
-	  "buffer size: in bytes, K for kilo, M for mega");
+	  "buffer size: in bytes [K kilo, M mega]");
   fprintf(stderr, "\t%s\t%s\n",
           "-a --alpha",
 	  "shape quality: percentage of shape accuracy");
@@ -353,7 +369,7 @@ static void *audio_callback(void *args)
   buffer = (unsigned char *) malloc(DEFAULT_BUFFER_SIZE*4);
   lc = lame_init();
   lame_set_out_samplerate(lc, 44100);
-  lame_set_brate(lc, 64);
+  lame_set_brate(lc, audiobitrate/1000); /* bitrate is in Kbits/s in lame */
   lame_init_params(lc);
   if(!(dsp = dsp_init())) {
     quit = true;
