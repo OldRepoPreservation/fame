@@ -449,6 +449,9 @@ static void *video_callback(void *args)
                 
 
   buffer = (unsigned char *) malloc(DEFAULT_BUFFER_SIZE);
+  yuv.w = fp.width;
+  yuv.h = fp.height;
+  yuv.p = fp.width;
   yuv.y = (unsigned char *) malloc(fp.width*fp.height*12/8);
   yuv.u = yuv.y + fp.width*fp.height;
   yuv.v = yuv.u + fp.width*fp.height/4;
