@@ -2,7 +2,7 @@
 # Generated automatically by configure.
 # Run this file to recreate the current configuration.
 # This directory was configured as follows,
-# on host me236-12.eeng.dcu.ie:
+# on host melkor:
 #
 # ./configure 
 #
@@ -62,16 +62,16 @@ s%@INSTALL_PROGRAM@%${INSTALL}%g
 s%@INSTALL_SCRIPT@%${INSTALL_PROGRAM}%g
 s%@INSTALL_DATA@%${INSTALL} -m 644%g
 s%@PACKAGE@%fame%g
-s%@VERSION@%0.8.6%g
+s%@VERSION@%0.8.7%g
 s%@ACLOCAL@%aclocal%g
 s%@AUTOCONF@%autoconf%g
 s%@AUTOMAKE@%automake%g
 s%@AUTOHEADER@%autoheader%g
-s%@MAKEINFO@%/home/glaurung/fame2/missing makeinfo%g
+s%@MAKEINFO@%makeinfo%g
 s%@SET_MAKE@%%g
 s%@MAJOR_VERSION@%0%g
 s%@MINOR_VERSION@%8%g
-s%@MICRO_VERSION@%6%g
+s%@MICRO_VERSION@%7%g
 s%@CC@%gcc%g
 s%@CPP@%gcc -E%g
 s%@LIBFAME_CONFIG@%/usr/local/bin/libfame-config%g

@@ -1,5 +1,5 @@
 # Generated automatically from Makefile.in by configure.
-# Makefile.in generated automatically by automake 1.4 from Makefile.am
+# Makefile.in generated automatically by automake 1.4-p4 from Makefile.am
 
 # Copyright (C) 1994, 1995-8, 1999 Free Software Foundation, Inc.
 # This Makefile.in is free software; the Free Software Foundation
@@ -62,11 +62,11 @@ LIBFAME_CFLAGS = -I/usr/local/include
 LIBFAME_CONFIG = /usr/local/bin/libfame-config
 LIBFAME_LIBS = -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lfame
 MAJOR_VERSION = 0
-MAKEINFO = /home/glaurung/fame2/missing makeinfo
-MICRO_VERSION = 6
+MAKEINFO = makeinfo
+MICRO_VERSION = 7
 MINOR_VERSION = 8
 PACKAGE = fame
-VERSION = 0.8.6
+VERSION = 0.8.7
 
 bin_PROGRAMS = fame
 
@@ -95,7 +95,7 @@ DIST_COMMON =  Makefile.am Makefile.in
 
 DISTFILES = $(DIST_COMMON) $(SOURCES) $(HEADERS) $(TEXINFOS) $(EXTRA_DIST)
 
-TAR = gtar
+TAR = tar
 GZIP_ENV = --best
 DEP_FILES =  .deps/bgrab.P .deps/dsp.P .deps/fame.P .deps/v4l.P
 SOURCES = $(fame_SOURCES)
