@@ -44,6 +44,7 @@ struct termio	nstate;		/* values for editor mode */
 #include <netinet/in.h>
 #include <netdb.h>
 #include <sys/socket.h>
+#include <sys/param.h>
 #include <arpa/inet.h>
 
 #include "types.h"
@@ -60,6 +61,7 @@ fuint32_t sync_frame, start_frame, ev_frame, ea_frame;
 volatile fbool_t quit, pause_record;
 char *profile = "mpeg1";
 char *motion = "pmvfast";
+char video_device[MAXPATHLEN] = "/dev/video\0";
 pthread_t video_thread, audio_thread;
 pthread_mutex_t buffer_mutex = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t buffer_cond = PTHREAD_COND_INITIALIZER;
@@ -99,12 +101,13 @@ int parse(int argc, char *argv[])
     {"options",1,0,'o'}, /* options: intra_only, lossless_shape */
     {"profile",1,0,'P'}, /* profile name: name of the profile to use */
     {"motion",1,0,'M'},  /* motion: motion estimation algorithm */
+    {"device",1,0,'d'},  /* video device */
     {"verbose",0,0,'v'}, /* verbose: when set, print messages */
     {"help",0,0,'h'},    /* help: display help message */
     {0,0,0,0}
   };
 #endif
-  const char * shortopts = "p:c:q:b:B:a:s:f:r:o:P:M:u:vh";
+  const char * shortopts = "p:c:d:q:b:B:a:s:f:r:o:P:M:u:vh";
 
 #ifdef _GNU_SOURCE
   while((c = getopt_long(argc,argv,shortopts,longopts,&index)) != -1)
@@ -140,6 +143,12 @@ int parse(int argc, char *argv[])
       case 'c':
 	fp.coding = optarg;
       break;
+
+      /* coding sequence: for example "IBBPBBPBB"   */
+      case 'd':
+	strcpy(video_device, optarg);
+      break;
+
 
       /* quality percentage */
       case 'q':
@@ -313,6 +322,9 @@ void usage(char const *name)
   fprintf(stderr, "\t%s\t%s\n",
 	  "-c --coding",
 	  "coding sequence: for example \"IPPPP\"");
+  fprintf(stderr, "\t%s\t%s\n",
+	  "-d --device",
+	  "video device: for example \"/dev/video0\"");
   fprintf(stderr, "\t%s\t%s\n",
 	  "-q --quality",
 	  "quality: percentage of video quality");

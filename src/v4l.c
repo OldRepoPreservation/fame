@@ -33,7 +33,7 @@ input_v4l_context_t *v4l_init(int width, int height)
   v4l = (input_v4l_context_t *) malloc(sizeof(input_v4l_context_t));
 
   /* open device */
-  if (fg_open_device (&v4l->fg, "/dev/video") != 0)
+  if (fg_open_device (&v4l->fg, video_device) != 0)
     return(NULL);
 
   /* set format */

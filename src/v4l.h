@@ -36,4 +36,6 @@ input_v4l_context_t *v4l_init(int width, int height);
 int v4l_read(input_v4l_context_t *context, void *buffer, int size);
 void v4l_close(input_v4l_context_t *context);
 
+extern char video_device[];
+
 #endif
