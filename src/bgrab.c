@@ -3,6 +3,8 @@
     Library: Threaded BTTV Grabbing with triple buffering
     Copyright (C) 1999  A. Schiffler
 
+    format conversion by Vivien Chappelier 2002.
+
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
     the Free Software Foundation; either version 2 of the License, or
@@ -64,6 +66,59 @@ void calc_fps(struct fgdevice *fg)
    }
   }
  }  
+}
+
+void transfer(unsigned char *dst, int dst_fmt, unsigned char *src, int src_fmt, int w, int h)
+{
+  if(src_fmt == dst_fmt) {
+    switch (src_fmt) {
+    case VIDEO_PALETTE_YUV420P:
+      memcpy (dst, src, w*h*12/8);
+      break;
+    default:
+      fprintf (stderr,"Unknown format.\n");
+      return;
+    }
+  } else {
+    unsigned char *Y, *U, *V;
+    int x, y;
+
+    switch(dst_fmt) {
+    case VIDEO_PALETTE_YUV420P:
+      switch(src_fmt) {
+      case VIDEO_PALETTE_YUYV:
+	Y = dst;
+	U = Y+w*h;
+	V = U+w*h/4;
+
+	for(y = 0; y < h/2; y++) {
+	  for(x = 0; x < w/2; x++) {
+	    Y[0]   = src[0];
+	    Y[1]   = src[2];
+	    Y[w]   = src[2*w];
+	    Y[w+1] = src[2*w+2];
+	    U[0] = ((short) src[1] + (short) src[2*w+1] + 1) >> 1;
+	    V[0] = ((short) src[3] + (short) src[2*w+3] + 1) >> 1;
+
+	    Y+=2;
+	    src+=4;
+	    U++;
+	    V++;
+	  }
+	  Y += w;
+	  src += 2*w;
+	}
+	break;
+      default:
+	fprintf(stderr, "Unsupported conversion source %d\n", src_fmt);
+	return;
+      }
+      break;
+    default:
+      fprintf(stderr, "Unsupported conversion destination %d\n", dst_fmt);
+      return;
+    }
+  }
 }
 
 /* Set the interval (in frames) after which the fps counter is updated */
@@ -382,10 +437,17 @@ int fg_start_grab_image (struct fgdevice *fg, int width, int height, int format)
    
  /* Initiate capture for frames */
  for (i=0; i<2; i++) {
-  if (ioctl (fg->video_dev, VIDIOCMCAPTURE, &fg->vid_mmap[i]) == -1) {
-   perror ("VIDIOCMCAPTURE");
-   return(-1);
-  }
+   while (ioctl (fg->video_dev, VIDIOCMCAPTURE, &fg->vid_mmap[i]) == -1) {    
+     /* give it another chance and do software conversion */
+     switch(fg->vid_mmap[i].format) {
+     case VIDEO_PALETTE_YUV420P:
+       fg->vid_mmap[i].format = VIDEO_PALETTE_YUYV;
+       break;
+     default:
+       perror ("VIDIOCMCAPTURE");
+       return(-1);
+     }
+   }
  }
  
  /* Reset grab counter variables */
@@ -455,7 +517,12 @@ void * fg_get_next_image(struct fgdevice *fg)
   }
 
   /* Copy frame from other-than-grab framebuffer */
-  memcpy (fg->current_image,&fg->video_map[fg->vid_mbuf.offsets[(fg->current_grab_number+1) % 2]],fg->image_size);
+  transfer(fg->current_image,
+	   fg->format,
+	   &fg->video_map[fg->vid_mbuf.offsets[(fg->current_grab_number+1) & 1]],
+	   fg->vid_mmap[(fg->current_grab_number+1) & 1].format,
+	   fg->width,
+	   fg->height);
 
   /* Mark frame as used */
   fg->have_new_frame=0;
