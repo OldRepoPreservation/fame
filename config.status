@@ -36,13 +36,13 @@ sed 's/%@/@@/; s/@%/@@/; s/%g$/@g/; /@g$/s/[\\&%]/\\&/g;
 /^[ 	]*VPATH[ 	]*=[^:]*$/d
 
 s%@SHELL@%/bin/sh%g
-s%@CFLAGS@%-g -O2 -D_GNU_SOURCE -I/usr/local/include -O2 -fomit-frame-pointer%g
+s%@CFLAGS@%-g -O2 -D_GNU_SOURCE -I/usr/local/include -O2 -fomit-frame-pointer -DHAS_LAME%g
 s%@CPPFLAGS@%%g
 s%@CXXFLAGS@%%g
 s%@FFLAGS@%%g
-s%@DEFS@% -DPACKAGE=\"fame\" -DVERSION=\"\" -DHAVE_LIBM=1 -DHAVE_LIBPTHREAD=1 -DHAVE_LIBMP3LAME=1 -DSTDC_HEADERS=1 %g
+s%@DEFS@% -DPACKAGE=\"fame\" -DVERSION=\"\" -DHAVE_LIBM=1 -DHAVE_LIBPTHREAD=1 -DSTDC_HEADERS=1 %g
 s%@LDFLAGS@%%g
-s%@LIBS@%-lmp3lame -lpthread -lm  -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lfame%g
+s%@LIBS@%-lpthread -lm  -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lfame -lmp3lame%g
 s%@exec_prefix@%${prefix}%g
 s%@prefix@%/usr/local%g
 s%@program_transform_name@%s,x,x,%g
@@ -62,7 +62,7 @@ s%@INSTALL_PROGRAM@%${INSTALL}%g
 s%@INSTALL_SCRIPT@%${INSTALL_PROGRAM}%g
 s%@INSTALL_DATA@%${INSTALL} -m 644%g
 s%@PACKAGE@%fame%g
-s%@VERSION@%0.8.8%g
+s%@VERSION@%0.8.9%g
 s%@ACLOCAL@%aclocal%g
 s%@AUTOCONF@%autoconf%g
 s%@AUTOMAKE@%automake%g
@@ -71,7 +71,7 @@ s%@MAKEINFO@%makeinfo%g
 s%@SET_MAKE@%%g
 s%@MAJOR_VERSION@%0%g
 s%@MINOR_VERSION@%8%g
-s%@MICRO_VERSION@%8%g
+s%@MICRO_VERSION@%9%g
 s%@CC@%gcc%g
 s%@CPP@%gcc -E%g
 s%@LIBFAME_CONFIG@%/usr/local/bin/libfame-config%g

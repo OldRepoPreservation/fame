@@ -1,7 +1,15 @@
+0.8.9
+Vivien Chappelier - Tue Dec 18 11:39 2001
+* Added bitrate and motion option
+* Fixed support for TV norm other than PAL
+* Added configure option for mp3 support
+* Fixed lock on error opening /dev/video or /dev/dsp
+
 0.8.7:
 Vivien Chappelier - Mon, 27 Aug 2001 16:00
 * changed profile names
 * adapted to new libfame
+
 0.8.6:
 Vivien Chappelier - Thu, 23 Aug 2001 12:51
 * reviewed entirely the encoder, which now uses libfame

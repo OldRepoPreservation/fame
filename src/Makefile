@@ -63,10 +63,10 @@ LIBFAME_CONFIG = /usr/local/bin/libfame-config
 LIBFAME_LIBS = -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lfame
 MAJOR_VERSION = 0
 MAKEINFO = makeinfo
-MICRO_VERSION = 8
+MICRO_VERSION = 9
 MINOR_VERSION = 8
 PACKAGE = fame
-VERSION = 0.8.8
+VERSION = 0.8.9
 
 bin_PROGRAMS = fame
 
@@ -78,15 +78,15 @@ CONFIG_CLEAN_FILES =
 PROGRAMS =  $(bin_PROGRAMS)
 
 
-DEFS =  -DPACKAGE=\"fame\" -DVERSION=\"\" -DHAVE_LIBM=1 -DHAVE_LIBPTHREAD=1 -DHAVE_LIBMP3LAME=1 -DSTDC_HEADERS=1  -I. -I$(srcdir) 
+DEFS =  -DPACKAGE=\"fame\" -DVERSION=\"\" -DHAVE_LIBM=1 -DHAVE_LIBPTHREAD=1 -DSTDC_HEADERS=1  -I. -I$(srcdir) 
 CPPFLAGS = 
 LDFLAGS = 
-LIBS = -lmp3lame -lpthread -lm  -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lfame
+LIBS = -lpthread -lm  -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lfame -lmp3lame
 fame_OBJECTS =  fame.o dsp.o v4l.o bgrab.o
 fame_LDADD = $(LDADD)
 fame_DEPENDENCIES = 
 fame_LDFLAGS = 
-CFLAGS = -g -O2 -D_GNU_SOURCE -I/usr/local/include -O2 -fomit-frame-pointer
+CFLAGS = -g -O2 -D_GNU_SOURCE -I/usr/local/include -O2 -fomit-frame-pointer -DHAS_LAME
 COMPILE = $(CC) $(DEFS) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
 CCLD = $(CC)
 LINK = $(CCLD) $(AM_CFLAGS) $(CFLAGS) $(LDFLAGS) -o $@

@@ -28,7 +28,9 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <pthread.h>
+#ifdef HAS_LAME
 #include <lame/lame.h>
+#endif
 #include <fame.h>
 
 #include <netinet/in.h>
@@ -241,6 +243,10 @@ int parse(int argc, char *argv[])
 
   /* audio file */
   if(argc >= optind+2) {
+#ifndef HAS_LAME
+    fprintf(stderr, "Error, audio sound support not compiled\n");
+    exit(1);
+#endif
     /* use stdout */
     if(!strncmp(argv[optind+0], "-", strlen("-")))
     {
@@ -323,6 +329,7 @@ void usage(char const *name)
 
 static void *audio_callback(void *args)
 {
+#ifdef HAS_LAME
   lame_global_flags * lc;
   input_dsp_context_t * dsp;
   short int     *pcm;
@@ -335,7 +342,12 @@ static void *audio_callback(void *args)
   lame_set_out_samplerate(lc, 44100);
   lame_set_brate(lc, 64);
   lame_init_params(lc);
-  if(!(dsp = dsp_init())) return(NULL);
+  if(!(dsp = dsp_init())) {
+    quit = true;
+    fprintf(stderr, "audio: could not open dsp\n");
+    pthread_cond_signal(&buffer_cond);
+    return(NULL);
+  }
 
   while(!quit) {
     dsp_read(dsp, pcm, 1024*sizeof(short int));
@@ -349,6 +361,7 @@ static void *audio_callback(void *args)
   free(buffer);
   free(pcm);
   dsp_close(dsp);
+#endif
 }
 
 static void *video_callback(void *args)
@@ -364,8 +377,18 @@ static void *video_callback(void *args)
   yuv.y = (unsigned char *) malloc(fp.width*fp.height*12/8);
   yuv.u = yuv.y + fp.width*fp.height;
   yuv.v = yuv.u + fp.width*fp.height/4;
-  if(!(v4l = v4l_init(fp.width, fp.height))) return(NULL);
-  if(!(fc = fame_open())) return(NULL);
+  if(!(v4l = v4l_init(fp.width, fp.height))) {
+    quit = true;
+    fprintf(stderr, "video: could not open video4linux device\n");
+    pthread_cond_signal(&buffer_cond);
+    return(NULL);
+  }
+  if(!(fc = fame_open())) {
+    quit = true;
+    fprintf(stderr, "video: error initializing libfame\n");
+    pthread_cond_signal(&buffer_cond);
+    return(NULL);
+  }
 
   object = NULL;
   if(!strcmp(profile, "mpeg1") || !strcmp(profile, "MPEG1"))
@@ -569,7 +592,9 @@ int main(int argc, char * argv[], char *env[])
   while(!quit) {
     /* wait mplex */
     pthread_mutex_lock(&buffer_mutex);
+    fprintf(stderr, "wait\n");
     pthread_cond_wait(&buffer_cond, &buffer_mutex);
+    fprintf(stderr, "wait ok\n");
     pthread_mutex_unlock(&buffer_mutex);
   }
 
