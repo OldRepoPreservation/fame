@@ -1,0 +1,67 @@
+<!doctype html public "-//W3C//DTD HTML 3.2 Final//EN">
+<html>
+<head>
+    <title>
+	FAME
+    </title>
+</head>
+<body>
+
+<! Document tracker>
+<a href="fame-5.html">Next</a>
+<a href="fame-3.html">Previous</a>
+<a href="fame.html">Content</a>
+<hr>
+
+<! Content>
+<font size=+2>
+<br>
+4. Installation<br><br>
+</font>
+<p>Unless you already have a binary version of the software, you'll have to 
+build one from the sources.
+    To compile you'll only need gcc, and installed libfame and libmp3lame with headers (devel packages).<br>
+    First of all, unpack the sources in a directory. Assuming you have the source file
+in your home directory and you want to unpack it in /tmp you must do this:<br>
+    <br>
+    <b>
+    cd /tmp<br>
+    gzip -dc fame-0.8.6.tar.gz | tar xvf -<br>
+    </b>
+    <br>
+    Then go to the fame directory<br>
+    <br>
+    <b>
+    cd fame-0.8.6<br>
+    </b>
+    <br>
+    Configure the software<br>
+    <i>Note</i>: You can add options to the configure script. To see the full list type 'configure --help'<br>
+    <br>
+    <b>
+    ./configure<br>
+    </b>
+    <br>
+
+    Now build the software<br>
+    <br>
+    <b>
+    make<br>
+    </b>
+    <br>
+    To run the installation script you must be root (see the su command).<br>
+    <br>
+    <b>
+    make install<br>
+    </b>
+    <br>
+<hr>
+
+<! Document tracker>
+<a href="fame-5.html">Next</a>
+<a href="fame-3.html">Previous</a>
+<a href="fame.html">Content</a>
+<hr>
+
+</body>
+</html>
