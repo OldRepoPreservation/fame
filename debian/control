@@ -1,0 +1,14 @@
+Source: fame
+Section: graphics
+Priority: optional
+Maintainer: Dmitry Baryshkov <lumag@qnc.ru>
+Build-Depends: debhelper (>> 3.0.0)
+Standards-Version: 3.5.2
+
+Package: fame
+Architecture: any
+Depends: ${shlibs:Depends}
+Description: video4linux MPEG encoder
+ This is FAME (Fast Assembly Mpeg Encoder), a MPEG encoder
+ written in C and based on libfame, which is supposed to be fast.
+ FAME has been entirely reviewed from earlier versions.

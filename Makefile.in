@@ -72,7 +72,7 @@ VERSION = @VERSION@
 
 SUBDIRS = doc src
 
-EXTRA_DIST =  	AUTHORS			CHANGES			COPYING			TODO			README	 		INSTALL         	BUGS            	autogen.sh      	fame.spec.in    	fame.spec
+EXTRA_DIST =  	debian			AUTHORS			CHANGES			COPYING			TODO			README	 		INSTALL         	BUGS            	autogen.sh      	fame.spec.in    	fame.spec
 
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs

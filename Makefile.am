@@ -5,6 +5,7 @@ SUBDIRS = doc src
 
 
 EXTRA_DIST =		\
+	debian		\
 	AUTHORS		\
 	CHANGES		\
 	COPYING		\
