@@ -1,0 +1,79 @@
+<!doctype html public "-//W3C//DTD HTML 3.2 Final//EN">
+<html>
+<head>
+    <title>
+	FAME
+    </title>
+</head>
+<body>
+
+<! Document tracker>
+Next
+<a href="fame-6.html">Previous</a>
+<a href="fame.html">Content</a>
+<hr>
+
+<! Content>
+<font size=+2>
+<br>
+7. History and future<br><br>
+</font>
+<u> Motivations </u>
+<p>fame started in May 1999, when, a few month after having bought a TV card
+I had found that there were no video encoding software capable of recording 
+video to turn my computer into a VCR. The software I had seen were too
+slow for my K6-233MMX and recording with no encoding was too much for my 5Go 
+UDMA33 hard disk. I had always more or less interrested in image compression 
+and one day I found that I had the sources of the Berkeley encoder on one 
+floppy disk. <br>
+So I thought that it would be quite funny to have it run and take pictures
+directly from my capture device. This is how the project started, I watched at
+the sources to know how an mpeg file was made and started a really small 
+encoder in C++. It was quite slow...2 fps in 320x240 in the best cases. 
+So I decided to use MMX assembly and to use a very simple DCT algorythm 
+and it ran 320x240@25fps.<br>
+Then, as I had access to a network, I decided to add networking support into it
+and tried to improve this and add audio support to the software.<br>
+I released this software under the name 'FAME' in January 2000 but 
+unfortunately I add hardly time to maintain it and enhance it, as I was rather
+working on the SMPEG player to have a client for my encoder (and thus I added 
+networking support and a few other goodies to SMPEG :))<br>
+Anyway, after a long break I managed to get back to FAME and decided that a 
+stand-alone library would be easier to use for other applications, and that 
+would help me get read of all the mess concerning capture devices (especially
+because my ATI card didn't support video4linux :() and concentrate on video
+coding only. So I started the long process of moving the FAME core to the 
+libfame library, adding a few things and enhancing the speed. Then in March 
+2001, as part as an engineering project, we (myself, Thomas Cougnard and Damien
+ Vincent) worked very hard on adding MPEG-4 support, motion 
+estimation/compensation and shape coding to the encoder, and finally, I've been
+ doing the finishing touches during the summer and modified the old FAME
+(nearly rewritten from scratch) to support the new libfame library.
+And I'm currently updating its documentation :)
+
+<br>
+<u> History </u><br>
+<br>
+Version 0.1<br>
+<br>
+First public release.<br>
+<br>
+Version 0.8.6<br>
+<br>
+Changed to use libfame.<br>
+<br>
+
+<u> Future </u><br>
+<br>
+stream multiplexers (MPEG-1 system, and AVI)
+<br>
+<hr>
+
+<! Document tracker>
+Next
+<a href="fame-6.html">Previous</a>
+<a href="fame.html">Content</a>
+<hr>
+
+</body>
+</html>
