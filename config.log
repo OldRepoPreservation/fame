@@ -1,0 +1,47 @@
+This file contains any messages produced by compilers while
+running configure, to aid debugging if configure makes a mistake.
+
+configure:565: checking for a BSD compatible install
+configure:618: checking whether build environment is sane
+configure:675: checking whether make sets ${MAKE}
+configure:721: checking for working aclocal
+configure:734: checking for working autoconf
+configure:747: checking for working automake
+configure:760: checking for working autoheader
+configure:773: checking for working makeinfo
+configure:803: checking for gcc
+configure:916: checking whether the C compiler (gcc  ) works
+configure:932: gcc -o conftest    conftest.c  1>&5
+configure:958: checking whether the C compiler (gcc  ) is a cross-compiler
+configure:963: checking whether we are using GNU C
+configure:972: gcc -E conftest.c
+configure:991: checking whether gcc accepts -g
+configure:1023: checking whether make sets ${MAKE}
+configure:1061: checking for a BSD compatible install
+configure:1116: checking for sqrt in -lm
+configure:1135: gcc -o conftest -g -O2   conftest.c -lm   1>&5
+configure:1128: warning: conflicting types for built-in function `sqrt'
+configure:1164: checking for pthread_create in -lpthread
+configure:1183: gcc -o conftest -g -O2   conftest.c -lpthread  -lm  1>&5
+configure:1212: checking how to run the C preprocessor
+configure:1233: gcc -E  conftest.c >/dev/null 2>conftest.out
+configure:1293: checking for linux/videodev.h
+configure:1303: gcc -E  conftest.c >/dev/null 2>conftest.out
+configure:1326: checking for lame_init in -lmp3lame
+configure:1345: gcc -o conftest -g -O2   conftest.c -lmp3lame  -lpthread -lm  1>&5
+configure:1374: checking for getopt_long in -lc
+configure:1393: gcc -o conftest -g -O2   conftest.c -lc  -lmp3lame -lpthread -lm  1>&5
+configure:1454: checking for libfame-config
+configure:1489: checking for libfame - version >= 0.8.6
+configure:1590: gcc -o conftest -g -O2 -D_GNU_SOURCE -I/usr/local/include   conftest.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lfame -lmp3lame -lpthread -lm  1>&5
+configure: In function `main':
+configure:1527: warning: assignment makes pointer from integer without a cast
+configure:1674: checking for ANSI C header files
+configure:1687: gcc -E  conftest.c >/dev/null 2>conftest.out
+configure:1754: gcc -o conftest -g -O2 -D_GNU_SOURCE -I/usr/local/include   conftest.c -lmp3lame -lpthread -lm  -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lfame 1>&5
+configure:1779: checking for pthread.h
+configure:1789: gcc -E  conftest.c >/dev/null 2>conftest.out
+configure:1814: checking for working const
+configure:1868: gcc -c -g -O2 -D_GNU_SOURCE -I/usr/local/include  conftest.c 1>&5
+configure:1889: checking for inline
+configure:1903: gcc -c -g -O2 -D_GNU_SOURCE -I/usr/local/include  conftest.c 1>&5

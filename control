@@ -1,0 +1,14 @@
+Package: fame
+Version: 0.8.6
+Maintainer: Vivien Chappelier <vivien.chappelier@enst-bretagne.fr>
+Description: Fast Assembly MPEG Encoder
+ .
+ An MPEG encoder optimized for Pentium MMX technology. 
+ It can capture video from various sources and create an MPEG video elementary stream, which is then recorded in a file or sent over a network.
+ This is a beta release.
+Section: graphics
+Priority: extra
+Architecture: i386
+Pre-Depends: libstdc++2.10
+Pre-Depends: libc6
+	     
