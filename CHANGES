@@ -1,5 +1,9 @@
+0.8.10
+Karl Günter Wünsch - Thu, 17 Jan 2002 11:08
+* Added pausing, quitting and synchronization
+
 0.8.9
-Vivien Chappelier - Tue Dec 18 11:39 2001
+Vivien Chappelier - Tue, 18 Dec 2001 11:39
 * Added bitrate and motion option
 * Fixed support for TV norm other than PAL
 * Added configure option for mp3 support

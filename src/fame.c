@@ -31,6 +31,14 @@
 #ifdef HAS_LAME
 #include <lame/lame.h>
 #endif
+#include	<sys/types.h>
+#include	<sys/stat.h>
+#include	<sys/ioctl.h>
+#include	<termio.h>	/* for ioctl functions */
+
+struct termio	ostate;		/* saved tty state */
+struct termio	nstate;		/* values for editor mode */
+
 #include <fame.h>
 
 #include <netinet/in.h>
@@ -47,7 +55,9 @@
 
 fuint32_t video_frame;
 fuint32_t audio_frame;
-fbool_t quit;
+fuint32_t sync_frame, start_frame, ev_frame, ea_frame;
+
+volatile fbool_t quit, pause_record;
 char *profile = "mpeg1";
 char *motion = "pmvfast";
 pthread_t video_thread, audio_thread;
@@ -293,7 +303,7 @@ void usage(char const *name)
   fprintf(stderr, "\t%s\t%s\n",
 	  "-q --quality",
 	  "quality: percentage of video quality");
- fprintf(stderr, "\t%s\t%s\n",
+  fprintf(stderr, "\t%s\t%s\n",
           "-b --bitrate",
 	  "bitrate: in bytes, K for kilo, M for mega");
   fprintf(stderr, "\t%s\t%s\n",
@@ -336,8 +346,11 @@ static void *audio_callback(void *args)
   unsigned char *buffer;
   int size;
 
-  pcm = (short int *) malloc(1024*sizeof(short int));
-  buffer = (unsigned char *) malloc(DEFAULT_BUFFER_SIZE);
+  fd_set  readfds;
+  struct  timeval timeout;
+
+  pcm = (short int *) malloc(3528*sizeof(short int));
+  buffer = (unsigned char *) malloc(DEFAULT_BUFFER_SIZE*4);
   lc = lame_init();
   lame_set_out_samplerate(lc, 44100);
   lame_set_brate(lc, 64);
@@ -350,10 +363,41 @@ static void *audio_callback(void *args)
   }
 
   while(!quit) {
-    dsp_read(dsp, pcm, 1024*sizeof(short int));
-    size = lame_encode_buffer(lc, pcm, pcm, 1024, buffer, 0);
-    split_write(audio_fd, buffer, size);
-    audio_frame++;
+    dsp_read(dsp, pcm, 1764*sizeof(short int));
+
+    if (start_frame && (ea_frame < start_frame))
+    {
+    	ea_frame ++;
+    	continue;
+    }
+    if (!pause_record || (audio_frame < sync_frame))
+    {
+    	if (pause_record && (audio_frame < sync_frame))
+    	    fprintf (stderr, "\rAudio sync\n");
+        size = lame_encode_buffer(lc, pcm, pcm, 1764, buffer, 0);
+        split_write (audio_fd, buffer, size);
+        audio_frame++;
+	/*fprintf (stderr, "\r                                               frame = %d / %d \r", audio_frame, video_frame);*/
+    } else
+    	ea_frame++;
+
+    memset (&readfds, 0, sizeof(fd_set));
+    FD_SET (0, &readfds);
+    timeout.tv_sec = 0L;
+    timeout.tv_usec = 0L;
+    if (select (1, &readfds, (fd_set *) NULL, (fd_set *) NULL, &timeout))
+    {
+    	char qq = fgetc (stdin);
+    	if ((qq == 'q') || (qq == 'Q'))
+    	    quit = true;
+    	if (pause_record == true)
+    	{
+    	    pause_record = false;
+        } else 
+            pause_record = true;
+        sync_frame = fame_max (audio_frame, video_frame);
+        start_frame = fame_max (ea_frame, ev_frame);
+    }
   }
   size = lame_encode_flush(lc, buffer, 0);
   split_write(audio_fd, buffer, size);
@@ -372,6 +416,9 @@ static void *video_callback(void *args)
   input_v4l_context_t * v4l;
   unsigned char *buffer;
   int size;
+  fd_set  readfds;
+  struct  timeval timeout;
+                
 
   buffer = (unsigned char *) malloc(DEFAULT_BUFFER_SIZE);
   yuv.y = (unsigned char *) malloc(fp.width*fp.height*12/8);
@@ -420,11 +467,41 @@ static void *video_callback(void *args)
 
   while(!quit) {
     v4l_read(v4l, yuv.y, fp.width*fp.height*12/8);
-    if(video_frame % fp.frame_rate_den == 0) {
-      size = fame_encode_frame(fc, &yuv, NULL);
-      split_write(video_fd, buffer, size);
+
+    if (start_frame && (ev_frame < start_frame))
+    {
+    	ev_frame ++;
+    	continue;
     }
-    video_frame++;
+    if (!pause_record || (video_frame < sync_frame))
+    {
+        if (pause_record && (video_frame < sync_frame))
+            fprintf (stderr, "\rVideo sync\n");
+    	if (video_frame % fp.frame_rate_den == 0) {
+      	   size = fame_encode_frame(fc, &yuv, NULL);
+           split_write(video_fd, buffer, size);
+        }
+        video_frame++;
+    } else
+    	ev_frame++;
+
+    memset (&readfds, 0, sizeof(fd_set));
+    FD_SET (0, &readfds);
+    timeout.tv_sec = 0L;
+    timeout.tv_usec = 0L;
+    if (select (1, &readfds, (fd_set *) NULL, (fd_set *) NULL, &timeout))
+    {
+    	char qq = fgetc (stdin);
+    	if ((qq == 'q') || (qq == 'Q'))
+    	    quit = true;
+    	if (pause_record == true)
+    	{
+    	    pause_record = false;
+        } else 
+            pause_record = true;
+        sync_frame = fame_max (audio_frame, video_frame);
+        start_frame = fame_max (ea_frame, ev_frame);
+    }
   }
 
   size = fame_close(fc);
@@ -437,7 +514,6 @@ static void *video_callback(void *args)
 /*
  * write to output by packets of CHUNK_SIZE length
  */
-
 int split_write(int fd, unsigned char *data, unsigned int size)
 {
     fd_set set;
@@ -531,6 +607,7 @@ int udp_open(char * address, int port)
 fbool_t init()
 {
   quit = false;
+  pause_record = false;
 
   /* Hook to the break signal */
   signal(SIGINT, break_handler);
@@ -542,7 +619,9 @@ fbool_t init()
 
   video_frame = 0;
   audio_frame = 0;
-
+  ea_frame = 0;
+  ev_frame = 0;
+  start_frame = 0;
   return(true);
 }
 
@@ -574,6 +653,7 @@ void break_handler(int signal)
   quit = true;
 }
 
+
 int main(int argc, char * argv[], char *env[])
 {
   if(parse(argc, argv))
@@ -589,14 +669,22 @@ int main(int argc, char * argv[], char *env[])
     exit(1);
   }
 
+  ioctl (0, TCGETA, &ostate);/* save old state */
+  ioctl (0, TCGETA, &nstate);/* get base of new state */
+  nstate.c_lflag &= ~(ISIG | ICANON | ECHO);
+  nstate.c_cc[VEOF] = 1;
+  nstate.c_cc[VEOL] = 1;
+  nstate.c_iflag &= ~(INLCR | ICRNL | IXON | IXOFF);
+  nstate.c_oflag &= ~(OPOST);
+  ioctl (0, TCSETA, &nstate);/* set mode */
+
   while(!quit) {
     /* wait mplex */
     pthread_mutex_lock(&buffer_mutex);
-    fprintf(stderr, "wait\n");
     pthread_cond_wait(&buffer_cond, &buffer_mutex);
-    fprintf(stderr, "wait ok\n");
     pthread_mutex_unlock(&buffer_mutex);
   }
+  ioctl (0, TCSETA, &ostate);/* set mode */
 
   cleanup();
   
