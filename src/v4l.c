@@ -40,7 +40,7 @@ input_v4l_context_t *v4l_init(int width, int height)
   fg_start_grab_image(&v4l->fg, width, height, FORMAT_YUV420P);
 
   /* set TV source */
-  fg_set_mode(&v4l->fg, VIDEOMODE_AUTO);
+  fg_set_channel(&v4l->fg, CHANNEL_TUNER, VIDEOMODE_AUTO);
 
   /* enable audio */
   fg_set_audio(&v4l->fg, 65535);

@@ -1,72 +1,104 @@
 /*
 
     Library: Threaded BTTV Grabbing with triple buffering
-    Copyright (C) 1999  A. Schiffler
 
-    format conversion by Vivien Chappelier 2002.
+    The contents of this file are subject to the Mozilla Public
 
-    This program is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
+    License Version 1.1 (the "License"); you may not use this file
+    except in compliance with the License. You may obtain a copy of
+    the License at http://www.mozilla.org/MPL/
+    
+    Software distributed under the License is distributed on an "AS
+    IS" basis, WITHOUT WARRANTY OF ANY KIND, either express or
+    implied. See the License for the specific language governing
+    rights and limitations under the License.
+   
+    The Original Code is the libbgrab framegrabbing library.
+    
+    The Initial Developer of the Original Code is A. Schiffler.  
+    Portions created by A. Schiffler are Copyright (C) 1999-2000
+    A. Schiffler.  All Rights Reserved.
+    
+    Contributor(s): A. Schiffler <aschiffler@home.com>
+    
+    YUYV->YUV420 format conversion by Vivien Chappelier, Copyright 2002.
 
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+                                 dnl
+    Alternatively, the contents of this file may be used under the
+    terms of the GNU General Public License Version 2 or later (the
+    "GPL"), in which case the provisions of the GPL are applicable 
+    instead of those above.  If you wish to allow use of your 
+    version of this file only under the terms of the GPL and not to
+    allow others to use your version of this file under the MPL,
+    indicate your decision by deleting the provisions above and
+    replace them with the notice and other provisions required by
+    the GPL.  If you do not delete the provisions above, a recipient
+    may use your version of this file under either the MPL or the
+    GPL.
 
     You should have received a copy of the GNU General Public License
     along with this program; if not, write to the Free Software
     Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 
-    To contact the author try these:
-    Andreas Schiffler, 
-    ZKM, Lorezstr. 19, 76135 Karlsruhe, Germany
-    schiffler@zkm.de
+    To contact the author try:
+    |  Andreas Schiffler                    aschiffler@home.com  |
+    |  Senior Systems Engineer  -  Deskplayer.Com Inc., Buffalo  |
+    |  4707 Eastwood Cres., Niagara Falls, Ont  L2E 1B4, Canada  |
+    |  +1-905-371-3652 (private)  -  +1-905-371-8834 (work/fax)  |
 
 */
 
 #include "bgrab.h"
 
-/* NOTE: Requires BTTV compatible framegrabber card. */
+/* NOTE: Requires BTTV compatible framegrabber card for full functionality. */
+/*       Might work with other cards/input devices.                         */
 
-/* Routine to get the time as float */
-double timeGet(void)
-{
-  struct timeval tv;
-  double curtime;
-  
-  /* get wallclock time */
-  gettimeofday(&tv, NULL);
-  curtime=(double)tv.tv_sec+1.0e-6*(double)tv.tv_usec;
-  return (curtime); 
-}
+/* Channel Frequencies */
 
-/* Call for each frame to get FPS calculation */
-void calc_fps(struct fgdevice *fg)
+#include "frequencies.c"
+
+/* Routine to calculate the frequency for a channel */
+
+int getFrequency(int region, int index)
 {
- double curtime;
- 
- /* Check interval */
- if (fg->fps_update_interval<1) {
-  fg->fps=0.0;
- } else {
-  if ( (fg->framecount<0) || (fg->framecount>=fg->fps_update_interval)) {
-   /* Initialize counter */
-   fg->framecount=0;
-   fg->lasttime=timeGet();
-   fg->fps=0.0;
-  } else {
-   fg->framecount++;
-   if (fg->framecount==fg->fps_update_interval) {
-    curtime=timeGet();
-    fg->fps=(double)fg->framecount/(curtime-fg->lasttime);
-    fg->lasttime=curtime;
-    fg->framecount=0;
-   }
+ if ((region>=0) && (region<NUM_CHANNEL_LISTS)) {
+  if ((index>=0) && (index<chanlists[region].count)) {  
+   fprintf(stderr,"Region %s : Channel %s\n",chanlists[region].name,chanlists[region].list[index].name);
+   return(chanlists[region].list[index].freq);
   }
  }  
+ return(0);
 }
+
+int fg_get_frequency_by_name(char *region_name, char *channel_name)
+{
+  int region, channel;
+
+  for(region = 0; region < NUM_CHANNEL_LISTS; region ++)
+    if(!strcmp(chanlists[region].name, region_name)) break;
+
+  if(region == NUM_CHANNEL_LISTS) { /* not found */
+    fprintf(stderr, "get_frequency_by_name: No such region %s\n", region_name);
+    fprintf(stderr, "Available regions are:\n");
+    for(region = 0; region < NUM_CHANNEL_LISTS; region ++)
+      fprintf(stderr, "%s\n", chanlists[region].name);
+    return(0);
+  }
+
+  for(channel = 0; channel < chanlists[region].count; channel ++)
+    if(!strcmp(chanlists[region].list[channel].name, channel_name)) break;
+
+  if(channel == chanlists[region].count) { /* not found */
+        fprintf(stderr, "get_frequency_by_name: No such channel %s in region %s\n", channel_name, region_name);
+    fprintf(stderr, "Available channels are:\n");
+    for(channel = 0; channel < chanlists[region].count; channel ++)
+      fprintf(stderr, "%s\n", chanlists[region].list[channel].name);
+    return(0);
+  }
+
+  return(chanlists[region].list[channel].freq);
+}
+
 
 void transfer(unsigned char *dst, int dst_fmt, unsigned char *src, int src_fmt, int w, int h)
 {
@@ -121,6 +153,44 @@ void transfer(unsigned char *dst, int dst_fmt, unsigned char *src, int src_fmt, 
   }
 }
 
+/* Routine to get the time as float */
+double timeGet(void)
+{
+  struct timeval tv;
+  double curtime;
+  
+  /* get wallclock time */
+  gettimeofday(&tv, NULL);
+  curtime=(double)tv.tv_sec+1.0e-6*(double)tv.tv_usec;
+  return (curtime); 
+}
+
+/* Call for each frame to get FPS calculation */
+void calc_fps(struct fgdevice *fg)
+{
+ double curtime;
+ 
+ /* Check interval */
+ if (fg->fps_update_interval<1) {
+  fg->fps=0.0;
+ } else {
+  if ( (fg->framecount<0) || (fg->framecount>=fg->fps_update_interval)) {
+   /* Initialize counter */
+   fg->framecount=0;
+   fg->lasttime=timeGet();
+   fg->fps=0.0;
+  } else {
+   fg->framecount++;
+   if (fg->framecount==fg->fps_update_interval) {
+    curtime=timeGet();
+    fg->fps=(double)fg->framecount/(curtime-fg->lasttime);
+    fg->lasttime=curtime;
+    fg->framecount=0;
+   }
+  }
+ }  
+}
+
 /* Set the interval (in frames) after which the fps counter is updated */
 void fg_set_fps_interval(struct fgdevice *fg, int interval)
 {
@@ -140,7 +210,7 @@ int fg_print_info(struct fgdevice *fg)
  struct video_capability video_caps;
  struct video_channel video_chnl;
  struct video_audio video_aud;
- char BooleanText[2][5]={"YES\0","NO \0"};
+ char BooleanText[2][4]={"YES\0","NO \0"};
  int max_tuner;
  int i;
  
@@ -284,12 +354,13 @@ int fg_set_setting(struct fgdevice *fg, int which_setting, int value)
  return(0);
 }
 
-/* Set the input channel on card */
-int fg_set_channel(struct fgdevice *fg, int channel)
+/* Set the input channel and videomode on card */
+int fg_set_channel(struct fgdevice *fg, int channel, int videomode)
 {
  struct video_capability video_cap;
  struct video_channel video_chan;
-
+ struct video_tuner tuner;
+  
  /* Query for number of channels */
  if (ioctl (fg->video_dev, VIDIOCGCAP, &video_cap) == -1) {
   perror ("ioctl (VIDIOCGCAP)");
@@ -305,36 +376,82 @@ int fg_set_channel(struct fgdevice *fg, int channel)
  }
 
  /* Set channel number */
- video_chan.channel= channel;
- if (ioctl (fg->video_dev, VIDIOCSCHAN, &video_chan) == -1) {
-  perror ("ioctl (VIDIOCSCHAN)");
- } 
+ video_chan.channel=0; 
+ if (ioctl (fg->video_dev, VIDIOCGCHAN, &video_chan) == -1) {
+  perror ("ioctl (VIDIOCGCHAN)");
+  return(-1);
+ } else {
+  video_chan.channel=channel; 
+  if (ioctl (fg->video_dev, VIDIOCSCHAN, &video_chan) == -1) {
+   perror ("ioctl (VIDIOCSCHAN)");
+   fprintf (stderr,"Channel was %i\n",channel);
+   return(-1);
+  } 
+ }
 
- return(0);
-}
-
-/* Set the input channel on card */
-int fg_set_mode(struct fgdevice *fg, int mode)
-{
- struct video_capability video_cap;
- struct video_channel video_chan;
- struct video_tuner tuner;
-
- /* Set tuner mode */
+ /* Set videomode */
  tuner.tuner=0;
- tuner.mode=mode;
+ if (channel==CHANNEL_TUNER) {
+  if (ioctl (fg->video_dev, VIDIOCGTUNER, &tuner) == -1) {
+   perror ("ioctl (VIDIOCGTUNER)");
+   return(-1);
+  }
+ }
+ tuner.mode=videomode;
  if (ioctl (fg->video_dev, VIDIOCSTUNER, &tuner) == -1) {
   perror ("ioctl (VIDIOCSTUNER)");
+  return(-1);
  }
 
  return(0);
 }
 
+/* Set the tuner frequency */
+int fg_set_frequency(struct fgdevice *fg, int frequency)
+{
+ unsigned long adjusted_frequency;
+ 
+ if (frequency>0) {
+  adjusted_frequency=frequency*16/1000;
+  if (ioctl (fg->video_dev, VIDIOCSFREQ, &adjusted_frequency) == -1) {
+   perror ("ioctl (VIDIOCSFREQ)");
+   return(-1);
+  }
+ }
+ 
+ return(0); 
+}
+
 /* Self running thread that grabbs all images */
 void * grab_images_thread (struct fgdevice *fg)
 {
+ int in_loop;
+
  /* Loop ... grabbing images */
  while (1) {
+
+  /* Wait for next image in the sequence to complete grabbing */
+  if (ioctl (fg->video_dev, VIDIOCSYNC, &fg->vid_mmap[fg->current_grab_number]) == -1) {
+   perror ("VIDIOCSYNC");
+   return((void *)&error_exit_status);
+  }
+
+  /* Lock buffers and state */
+  pthread_mutex_lock(&fg->buffer_mutex);
+
+  /* Announce that a new frame is available */
+  fg->have_new_frame=1;
+
+  /* Get loop state */
+  in_loop=fg->grabbing_active;
+
+  /* Unlock buffers and state */
+  pthread_mutex_unlock(&fg->buffer_mutex);
+
+  /* Signal potentially waiting main thread */
+  pthread_cond_signal(&fg->buffer_cond);
+
+  if(!in_loop) break;
 
   /* Lock buffers and state */
   pthread_mutex_lock(&fg->buffer_mutex);
@@ -345,33 +462,14 @@ void * grab_images_thread (struct fgdevice *fg)
   /* Unlock buffers and state */
   pthread_mutex_unlock(&fg->buffer_mutex);
 
-  /* Wait for next image in the sequence to complete grabbing */
-  if (ioctl (fg->video_dev, VIDIOCSYNC, &fg->vid_mmap[fg->current_grab_number]) == -1) {
-   perror ("VIDIOCSYNC");
-   fg->grabbing_active=0;
-   pthread_cond_signal(&fg->buffer_cond);
-   return((void *)&error_exit_status);
-  }
-
   /* Issue new grab command for this buffer */
   if (ioctl (fg->video_dev, VIDIOCMCAPTURE, &fg->vid_mmap[fg->current_grab_number]) == -1) {
    perror ("VIDIOCMCAPTURE");
-   fg->grabbing_active=0;
-   pthread_cond_signal(&fg->buffer_cond);
    return((void *)&error_exit_status);
   }
-
-  /* Lock buffers and state */
-  pthread_mutex_lock(&fg->buffer_mutex);
-  /* Announce that a new frame is available */
-  fg->have_new_frame=1;
-  /* Unlock buffers and state */
-  pthread_mutex_unlock(&fg->buffer_mutex);
-
-  /* Signal potentially waiting main thread */
-  pthread_cond_signal(&fg->buffer_cond);
-   
  }
+ 
+ pthread_exit(NULL);
 }
 
 /* Initialize grabber and start grabbing-thread */
@@ -391,8 +489,8 @@ int fg_start_grab_image (struct fgdevice *fg, int width, int height, int format)
   return(-1);
  }
  
- /* Map grabber memory unti user space */
- fg->video_map = (char *) mmap (0, fg->vid_mbuf.size, PROT_READ|PROT_WRITE,MAP_SHARED,fg->video_dev,0);
+ /* Map grabber memory into user space */
+ fg->video_map = mmap (0, fg->vid_mbuf.size, PROT_READ|PROT_WRITE,MAP_SHARED,fg->video_dev,0);
  if ((unsigned char *)-1 == (unsigned char *)fg->video_map) {
   perror ("mmap()");
   return(-1);
@@ -405,10 +503,12 @@ int fg_start_grab_image (struct fgdevice *fg, int width, int height, int format)
    depth=1;
    break;
   case VIDEO_PALETTE_RGB565:
-  case VIDEO_PALETTE_YUV411P:
-  case VIDEO_PALETTE_YUV420P:
   case VIDEO_PALETTE_YUV422P:
+  case VIDEO_PALETTE_YUV420P:
    depth=2;
+   break;
+  case VIDEO_PALETTE_RGB24:
+   depth=3;
    break;
   case VIDEO_PALETTE_RGB32:
    depth=4;
@@ -436,17 +536,15 @@ int fg_start_grab_image (struct fgdevice *fg, int width, int height, int format)
  }
    
  /* Initiate capture for frames */
- for (i=0; i<2; i++) {
-   while (ioctl (fg->video_dev, VIDIOCMCAPTURE, &fg->vid_mmap[i]) == -1) {    
-     /* give it another chance and do software conversion */
-     switch(fg->vid_mmap[i].format) {
-     case VIDEO_PALETTE_YUV420P:
-       fg->vid_mmap[i].format = VIDEO_PALETTE_YUYV;
-       break;
-     default:
-       perror ("VIDIOCMCAPTURE");
-       return(-1);
-     }
+ while (ioctl (fg->video_dev, VIDIOCMCAPTURE, &fg->vid_mmap[i]) == -1) {    
+   /* give it another chance and do software conversion */
+   switch(fg->vid_mmap[i].format) {
+   case VIDEO_PALETTE_YUV420P:
+     fg->vid_mmap[i].format = VIDEO_PALETTE_YUYV;
+     break;
+   default:
+     perror ("VIDIOCMCAPTURE");
+     return(-1);
    }
  }
  
@@ -467,14 +565,15 @@ int fg_start_grab_image (struct fgdevice *fg, int width, int height, int format)
   return(-1);
  } 
 
+ /* Set thread loop flag */
+ fg->grabbing_active=1;
+
  /* Start grabbing thread */
- if (pthread_create(&fg->grab_thread,NULL,(void * (*)(void *)) grab_images_thread,fg)==-1) {
+ if (pthread_create(&fg->grab_thread, NULL,(void *)grab_images_thread,(void *)fg)==-1) {
   perror ("pthread_create()");
   return(-1);
  } 
 
- /* Set flag */
- fg->grabbing_active=1;
  
  return(0);
 }
@@ -482,18 +581,24 @@ int fg_start_grab_image (struct fgdevice *fg, int width, int height, int format)
 /* Stop grabbing thread */
 int fg_stop_grab_image(struct fgdevice *fg)
 {
- /* Set flag */
+ /* Set flag for thread to finish */
  fg->grabbing_active=0;
- 
- /* Stop grabbing thread */
- if (pthread_cancel(fg->grab_thread)==-1) {
-  perror("pthread_cancel()");
+
+ /* Wait for grabbing thread to exit */
+ if (pthread_join(fg->grab_thread,NULL)==-1) {
+  perror("pthread_join()");
   return(-1);
  }
- 
+
  /* Free image buffers */
- free(fg->current_image);
+ if (fg->current_image) free(fg->current_image);
  fg->current_image=NULL;
+
+ /* Unmap memory */
+ if (munmap (fg->video_map, fg->vid_mbuf.size) == -1) {
+  perror ("munmap()");
+  return(-1);
+ }
 
  return(0);
 }
@@ -543,7 +648,7 @@ void * fg_get_next_image(struct fgdevice *fg)
 }
 
 /* Open framegrabber device */
-int fg_open_device (struct fgdevice *fg, char *devicename)
+int fg_open_device (struct fgdevice *fg, const char *devicename)
 {                                                                 
  int i,r,g,b;
  unsigned short *curypos;
@@ -568,8 +673,9 @@ int fg_open_device (struct fgdevice *fg, char *devicename)
  fg->fps_update_interval=-1;
  
  /* Initialize color space conversion tables */
+
  /* Y 8bit to RGB 16bit */
- if ((fg->y8_to_rgb565=(unsigned short *)malloc(256*sizeof(short)))==NULL) {
+ if ((fg->y8_to_rgb565=malloc(256*sizeof(short)))==NULL) {
   perror("malloc");
  }
  curypos=fg->y8_to_rgb565;
@@ -577,8 +683,9 @@ int fg_open_device (struct fgdevice *fg, char *devicename)
   *curypos=((i >> 3) << 11 ) | ((i >> 2) << 5) | (i >> 3);
   curypos++; 
  } 
+
  /* RGB 16 bit to Y 8bit */
- if ( (fg->rgb565_to_y8=(unsigned char *)malloc(64*1024*sizeof(char)))==NULL) {
+ if ( (fg->rgb565_to_y8=malloc(64*1024*sizeof(char)))==NULL) {
   perror("malloc");
  }
  currgbpos=fg->rgb565_to_y8;  
@@ -614,11 +721,10 @@ int fg_set_audio (struct fgdevice *fg, int vol)
 int fg_close_device (struct fgdevice *fg)
 {
  /* Free allocated memory */
- free(fg->current_image);
- free(fg->y8_to_rgb565);
- free(fg->rgb565_to_y8);
+ if (fg->current_image) free(fg->current_image);
+ if (fg->y8_to_rgb565) free(fg->y8_to_rgb565);
+ if (fg->rgb565_to_y8) free(fg->rgb565_to_y8);
 
  /* Close video4linux device */
  return(close(fg->video_dev));
 }
-
