@@ -494,8 +494,10 @@ static void *video_callback(void *args)
         if (pause_record && (video_frame < sync_frame))
             fprintf (stderr, "\rVideo sync\n");
     	if (video_frame % fp.frame_rate_den == 0) {
-      	   size = fame_encode_frame(fc, &yuv, NULL);
-           split_write(video_fd, buffer, size);
+	  fame_start_frame(fc, &yuv, NULL);
+	  while(size = fame_encode_slice(fc))
+	    split_write(video_fd, buffer, size);
+	  fame_end_frame(fc, NULL);
         }
         video_frame++;
     } else
