@@ -63,10 +63,10 @@ LIBFAME_CONFIG = /usr/local/bin/libfame-config
 LIBFAME_LIBS = -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lfame
 MAJOR_VERSION = 0
 MAKEINFO = makeinfo
-MICRO_VERSION = 7
+MICRO_VERSION = 8
 MINOR_VERSION = 8
 PACKAGE = fame
-VERSION = 0.8.7
+VERSION = 0.8.8
 
 bin_PROGRAMS = fame
 

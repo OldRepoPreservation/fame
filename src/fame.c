@@ -47,6 +47,7 @@ fuint32_t video_frame;
 fuint32_t audio_frame;
 fbool_t quit;
 char *profile = "mpeg1";
+char *motion = "pmvfast";
 pthread_t video_thread, audio_thread;
 pthread_mutex_t buffer_mutex = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t buffer_cond = PTHREAD_COND_INITIALIZER;
@@ -75,19 +76,21 @@ int parse(int argc, char *argv[])
     {"picture",1,0,'p'}, /* picture size: widthxheight or CIF,SIF,QCIF */
     {"coding",1,0,'c'},  /* coding sequence: for example "IBBPBBPBB"   */
     {"quality",1,0,'q'}, /* quality: percentage of video quality */
-    {"buffer",1,0,'b'},  /* buffer size: in bytes, K for kilo, M for mega */
+    {"bitrate",1,0,'b'}, /* bitrate: in bits/s, K for kilo, M for mega */
+    {"buffer",1,0,'B'},  /* buffer size: in bytes, K for kilo, M for mega */
     {"alpha",1,0,'a'},   /* shape quality: percentage of shape accuracy */
     {"search",1,0,'s'},  /* search range: motion estimation range */
     {"fps",1,0,'f'},     /* framerate: fractional number of frames/sec */
     {"refresh",1,0,'r'}, /* refresh: number of frames before a new sequence */
     {"options",1,0,'o'}, /* options: intra_only, lossless_shape */
     {"profile",1,0,'P'}, /* profile name: name of the profile to use */
+    {"motion",1,0,'M'},  /* motion: motion estimation algorithm */
     {"verbose",0,0,'v'}, /* verbose: when set, print messages */
     {"help",0,0,'h'},    /* help: display help message */
     {0,0,0,0}
   };
 #endif
-  const char * shortopts = "p:c:q:b:a:s:f:r:o:P:vh";
+  const char * shortopts = "p:c:q:b:B:a:s:f:r:o:P:M:vh";
 
 #ifdef _GNU_SOURCE
   while((c = getopt_long(argc,argv,shortopts,longopts,&index)) != -1)
@@ -129,8 +132,19 @@ int parse(int argc, char *argv[])
 	fp.quality = atoi(optarg);
       break;
 
-      /* buffer size: in bytes, K for kilo, M for mega */
+      /* bitrate: in bits/s, K for kilo, M for mega */
       case 'b':
+	fp.bitrate = atoi(optarg);
+	if(optarg[strlen(optarg)-1] == 'K' ||
+	   optarg[strlen(optarg)-1] == 'k')
+	  fp.bitrate *= 1024;
+	if(optarg[strlen(optarg)-1] == 'M' ||
+	   optarg[strlen(optarg)-1] == 'm')
+	  fp.bitrate *= 1024*1024;
+      break;
+
+      /* buffer size: in bytes, K for kilo, M for mega */
+      case 'B':
 	buffer_size = atoi(optarg);
 	if(optarg[strlen(optarg)-1] == 'K' ||
 	   optarg[strlen(optarg)-1] == 'k')
@@ -167,6 +181,11 @@ int parse(int argc, char *argv[])
       /* profile name: name of the profile to use */
       case 'P':
 	profile = optarg;
+      break;
+
+      /* motion: motion estimation algorithm */
+      case 'M':
+	motion = optarg;
       break;
 
       /* verbose: when set, print messages */
@@ -268,8 +287,11 @@ void usage(char const *name)
   fprintf(stderr, "\t%s\t%s\n",
 	  "-q --quality",
 	  "quality: percentage of video quality");
+ fprintf(stderr, "\t%s\t%s\n",
+          "-b --bitrate",
+	  "bitrate: in bytes, K for kilo, M for mega");
   fprintf(stderr, "\t%s\t%s\n",
-          "-b --buffer",
+          "-B --buffer",
 	  "buffer size: in bytes, K for kilo, M for mega");
   fprintf(stderr, "\t%s\t%s\n",
           "-a --alpha",
@@ -286,6 +308,9 @@ void usage(char const *name)
   fprintf(stderr, "\t%s\t%s\n",
 	  "-P --profile",
 	  "profile: name of the profile to use");
+  fprintf(stderr, "\t%s\t%s\n",
+	  "-M --motion",
+	  "motion: motion estimation algorithm");
   fprintf(stderr, "\t%s\t%s\n",
 	  "-v --verbose",
 	  "verbose: when set, print messages");
@@ -342,6 +367,7 @@ static void *video_callback(void *args)
   if(!(v4l = v4l_init(fp.width, fp.height))) return(NULL);
   if(!(fc = fame_open())) return(NULL);
 
+  object = NULL;
   if(!strcmp(profile, "mpeg1") || !strcmp(profile, "MPEG1"))
     object = fame_get_object(fc, "profile/mpeg1");
   if(!strcmp(profile, "mpeg4") || !strcmp(profile, "MPEG4"))
@@ -350,7 +376,22 @@ static void *video_callback(void *args)
     object = fame_get_object(fc, "profile/mpeg4/simple");
   if(!strcmp(profile, "mpeg4_shape") || !strcmp(profile, "MPEG4_SHAPE")) 
     object = fame_get_object(fc, "profile/mpeg4/shape");
-  if(object) fame_register(fc, "profile", object);
+  if(object)
+    fame_register(fc, "profile", object);
+  else
+    fprintf(stderr, "unknown profile %s\n", profile);
+
+  object = NULL;
+  if(!strcmp(motion, "none") || !strcmp(motion, "NONE"))
+    object = fame_get_object(fc, "motion/none");
+  if(!strcmp(motion, "pmvfast") || !strcmp(motion, "PMVFAST"))
+    object = fame_get_object(fc, "motion/pmvfast");
+  if(!strcmp(motion, "fourstep") || !strcmp(motion, "FOURSTEP")) 
+    object = fame_get_object(fc, "motion/fourstep");
+  if(object)
+    fame_register(fc, "motion", object);
+  else
+    fprintf(stderr, "unknown motion estimation algorithm %s\n", motion);
 
   fame_init(fc, &fp, buffer, DEFAULT_BUFFER_SIZE);
 
