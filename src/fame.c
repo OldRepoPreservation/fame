@@ -184,6 +184,10 @@ int parse(int argc, char *argv[])
     }
   }
 
+  /* force at least one argument */
+  if(argc < optind+1)
+    return(-1);
+
   /* output file */
   if(argc >= optind+1) {
     /* use stdout */
@@ -253,7 +257,7 @@ int parse(int argc, char *argv[])
 
 void usage(char const *name)
 {
-  fprintf(stderr, "usage: %s options [video [audio]]\n", name);
+  fprintf(stderr, "usage: %s options video [audio]\n", name);
   fprintf(stderr, "options are\n");
   fprintf(stderr, "\t%s\t%s\n",
 	  "-p --picture",

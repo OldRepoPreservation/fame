@@ -1,3 +1,7 @@
+0.8.7:
+Vivien Chappelier - Mon, 27 Aug 2001 16:00
+* changed profile names
+* adapted to new libfame
 0.8.6:
 Vivien Chappelier - Thu, 23 Aug 2001 12:51
 * reviewed entirely the encoder, which now uses libfame

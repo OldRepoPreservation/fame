@@ -1,13 +1,19 @@
+# Note that this is NOT a relocatable package
+%define ver      @VERSION@
+%define rel      1
+%define prefix   /usr
+
 Name:      fame
 Summary:   Fast Assembly MPEG Encoder
-Version:   @VERSION@
-Release:   1
+Version:   %ver
+Release:   %rel
 Copyright: GPL
 Group:     Applications/Graphics
-Source:    http://www.enst-bretagne.fr/~chappeli/fame/download/%{name}-%{version}.tar.gz
-URL:       http://www.enst-bretagne.fr/~chappeli/fame/
+Source:    http://fame.sourceforge.net/fame/download/%{name}-%{version}.tar.gz
+URL:       http://fame.sourceforge.net
 Packager:  Jan ONDREJ (SAL) <ondrejj@salstar.shadow.sk>
 Buildroot: /tmp/%{name}-root
+Docdir: %{prefix}/doc
 
 %description
 An MPEG encoder optimized for Pentium MMX technology.
@@ -16,14 +22,27 @@ stream, which is then recorded in a file or sent over a network.
 This is a beta release.
 
 %prep
-%setup -n fame
+%setup -n %{name}-%{version}
 
 %build
-./configure --prefix=/usr
-make
+# Needed for snapshot releases.
+if [ ! -f configure ]; then
+  CFLAGS="$RPM_OPT_FLAGS" ./autogen.sh --prefix=%prefix
+else
+  CFLAGS="$RPM_OPT_FLAGS" ./configure --prefix=%prefix
+fi
+
+if [ "$SMP" != "" ]; then
+  (make "MAKE=make -k -j $SMP"; exit 0)
+  make
+else
+  make
+fi
 
 %install
-make install prefix=$RPM_BUILD_ROOT/usr
+rm -rf $RPM_BUILD_ROOT
+
+make prefix=$RPM_BUILD_ROOT%{prefix} install
 
 %clean
 rm -rf $RPM_BUILD_ROOT
@@ -31,12 +50,13 @@ rm -rf $RPM_BUILD_ROOT
 %files
 %defattr(-, root, root)
 %doc AUTHORS COPYING CHANGES BUGS README TODO doc/
-/usr/bin/fame
-/usr/man/man1/*
+%{_bindir}/fame
+%{prefix}/man/man1/*
 
 %changelog
+* Tue Aug 21 2001 Vivien Chappelier <vivien.chappelier@enst-bretagne.fr>
+- updated to new release based on libfame
 * Mon May 15 2000 Jan ONDREJ (SAL) <ondrejj@salstar.shadow.sk>
 - added mpegnc binary
 - added all modules in /usr/lib/fame/*/
-* Tue Aug 21 2001 Vivien Chappelier <vivien.chappelier@enst-bretagne.fr>
-- updated to new release based on libfame
+

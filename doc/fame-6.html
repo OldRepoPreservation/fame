@@ -18,7 +18,7 @@
 <br>
 6. Technical overview<br><br>
 </font>
-    This section will explain how the encoder works.<br>
+    This section will briefly explain how the encoder works.<br>
     Fame is mainly made of four parts, we'll discuss on them separately.<br>
 <br>
     <u>a) Capture</u><br>
@@ -32,55 +32,24 @@ The dsp module is used to capture sound in 44kHz 16bits mono format from the
     <u>b) Video Encoding</u><br>
 <p>The video capture is then sent to libfame for encoding.
 To produce an MPEG video stream, the first thing you need to know is how to 
-encode intra frames. The encoding process is the same as in JPEG and is based
-on the fact that our eyes are much more sensitive to lowest spacial frequencies
-than to highest. This means you won't really notice if a frame is pixelized in
-some areas, even if you'll fell that the picture is of lesser quality.
-<p>So the first step is to cut the picture into 8x8 pixel blocks and do a 
-transform which will make it easier to deal with the spatial frequencies. This 
-is called the DCT (Discrete Cosine Tranform) and it is also one of the most 
-time consuming steps of the encoding process.
-In libfame this is done in MMX assembly when available, using a fast algorithm 
+encode independent pictures, known as intra frames. The encoding process is the same as in JPEG and is based on the fact that our eyes are much more sensitive to lowest spacial frequencies than to highest. This means you won't really notice if a frame is pixelized in some areas, even if you'll fell that the picture is of lesser quality. 
+<p>So the first step is to cut the picture into 8x8 pixel blocks and do a  transform which will make it easier to deal with the spatial frequencies. This is called the DCT (Discrete Cosine Tranform) and it is also one of the most  time consuming steps of the encoding process. In libfame this is done in MMX assembly when available, using a fast algorithm 
 (AAN).
-<p>The second step is now to discard highest frequencies, what is done during
-the quantization step. Each coefficient of the 8x8 DCT is multiplied by a
-quantization coefficient. Then the resulting 8x8 block is read in zigzag order
-to obtain a bitstream which is then encoded using a mix between run-length 
-coding and fixed-table Huffman coding.
-<p>When coding P frame, libfame tries to take advantage of the temporal
-redundancy of information, that is the similarity between two consecutive
-frames. This is done through the use of a motion estimation algorithm which, 
-for each 16x16 block of the current frame, tries to get the best matching block
-in the past reference frame. Afterwards, only the error between the best match
-and the real 16x16 block is coded in the bitstream, in a similar way as above
-(DCT/quantisation/rle-huffman coding). The operation of searching for the best
-match in the reference frame is very time consuming too.
-<p>Finaly the video bitstream is packed to produce an MPEG stream which is 
-either written down to a file or sent to the network.
-<p>For a better overview of the libfame library see <a href="http://fame.sourceforge.net/libfame/overview">http://fame.sourceforge.net/libfame/overview</a>
+<p>The second step is now to discard highest frequencies, what is done during the quantization step. Each coefficient of the 8x8 DCT is multiplied by a quantization coefficient. Then the resulting 8x8 block is read in zigzag order to obtain a bitstream which is then encoded using a mix between run-length coding and fixed-table Huffman coding.
+<p>When coding video, libfame tries to take advantage of the temporal redundancy of information, that is the similarity between two consecutive frames by using inter frames (P frames). The effective motion between two consecutive frames is evaluated by the motion estimation algorithm which, for each 16x16 block of the current frame, tries to get the best matching block in the past reference frame. Afterwards, only the error between the best match and the real 16x16 block is coded in the bitstream, in a similar way as above (DCT/quantisation/rle-huffman coding). The operation of searching for the best match in the reference frame is very time consuming too.
+<p>Finaly the video bitstream is packed to produce an MPEG stream which is either written down to a file or sent to the network.
+<p>For another overview of the libfame library see <a href="http://fame.sourceforge.net/libfame/overview">http://fame.sourceforge.net/libfame/overview</a>
 <br>
 <br>
     <u>c) Audio encoding</u><br>
-<p>Audio encoding is made by libmp3lame. The encoding technique is once again
-based on the frequency representation of the signal. Basically it consists in
- cutting the raw audio input into frames of 1152 samples, and then using a 
-transform to extract the frequency information out of it. Then the 
-psychoacoustic model is used to determine which part of the signal should be
-kept and encoded to the bitstream using huffman coding.
+<p>Audio encoding is made by libmp3lame. The encoding technique is once again based on the frequency representation of the signal. Basically it consists in cutting the raw audio input into frames of 1152 samples, and then using a transform to extract the frequency information out of it. Then the psychoacoustic model is used to determine which part of the signal should be kept and encoded to the bitstream using huffman coding.
 <br>
 <br>
     <u>d) File writing or networking</u><br>
 <p>Once the stream is made and packed, it can be sent on network or to a file.
-There are standards for combining audio and video into one stream, adding 
-synchronization and streaming them to a network or saving them to a file, but
-currently they are not supported (MPEG-1 system, MPEG-2 program and transport,
-MPEG-4 quicktime-like system, AVI, ...).
-The streams are either saved to a file or cut into slices to be sent over a UDP
-connection. (fame.c)
-Note that when broadcasting the streams, it is better to resend a sequence 
-header (containing information about the width and height of the video) often
-enough, so that the client can resynchronise and show the video even in the
-middle of the stream (see the -r option).
+There are standards for combining audio and video into one stream, adding synchronization and streaming them to a network or saving them to a file, but they are not yet supported in FAME (MPEG-1 system, MPEG-2 program and transport, MPEG-4 quicktime-like system, AVI, ...).
+<p>The streams are either saved to separate files or cut into slices to be sent over a UDP connections. (fame.c)
+<p>Note that when broadcasting the streams, it is good to send a sequence header (containing information about the width and height of the video) often enough, so that the clients can resynchronise and watch the video even when starting in the middle of a stream (see the -r option).
 <hr>
 
 <! Document tracker>

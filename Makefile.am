@@ -1,4 +1,4 @@
-## Makefile.am for the fame library
+## Makefile.am for the fame encoder
 
 # These are the subdirectories that are always built
 SUBDIRS = doc src
@@ -22,5 +22,5 @@ $(PACKAGE)-$(VERSION).tar.gz: dist
 # Rule to build RPM distribution package
 rpm: $(PACKAGE)-$(VERSION).tar.gz
 	cp $(PACKAGE)-$(VERSION).tar.gz /usr/src/redhat/SOURCES
-	rpm -ba libfame.spec
+	rpm -ba fame.spec
 

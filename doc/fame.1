@@ -3,7 +3,7 @@
 fame \- video4linux MPEG encoder
 .SH SYNOPSIS
 .B fame
-[\fIOPTIONS\fR] \fVIDEOFILE\R [\fAUDIOFILE\fR] 
+[\fIOPTIONS\fR] \fIVIDEOFILE\R [\fIAUDIOFILE\fR] 
 .br
 .SH DESCRIPTION
 .PP
@@ -35,7 +35,7 @@ Number of frames before outputing a new sequence header. This option is useful f
 Number of frames per second of the input sequence. When not specified, the default is 25. Fractional frame rates are allowed.
 .TP
 .B \--search
-Specifies the search window, in pixel unit, for motion estimation. Small values give better result on slow motion videos, whereas bigger values work better with fast motion. The default is 64 pixels.
+Specifies the search window, in pixel unit, for motion estimation. Small values give better result on slow motion videos, whereas bigger values work better with fast motion. The default is 16 pixels.
 .TP
 .B \--alpha
 Quality of the shape coding in percent. Lower quality will produce smaller bitstream. The default is 100% since shape data is often negligible compared to video data.
@@ -58,7 +58,7 @@ widthxheight format, or by using names such as CIF (352x288), SIF (352x240) or Q
 fame -v video.mpg audio.mp3
 For encoding a simple MPEG-1 video and mp3 audio, and see what's going on.
 .TP
-fame -q 50 -P "MPEG-4 simple" video.mpg
+fame -q 50 -P mpeg4 video.mpg
 For encoding a simple MPEG-4 video at 50% quality without sound.
 .TP
 fame -
