@@ -86,7 +86,7 @@ fame_OBJECTS =  fame.o dsp.o v4l.o bgrab.o
 fame_LDADD = $(LDADD)
 fame_DEPENDENCIES = 
 fame_LDFLAGS = 
-CFLAGS = -g -O2 -D_GNU_SOURCE -I/usr/local/include -O2 -fomit-frame-pointer -DHAS_LAME
+CFLAGS = -g -O2 -D_GNU_SOURCE -I/usr/local/include -O2 -fomit-frame-pointer -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -DHAS_LAME
 COMPILE = $(CC) $(DEFS) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
 CCLD = $(CC)
 LINK = $(CCLD) $(AM_CFLAGS) $(CFLAGS) $(LDFLAGS) -o $@

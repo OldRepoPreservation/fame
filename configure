@@ -1890,10 +1890,10 @@ else
 fi
 
 if test "$enable_debug" = "yes"; then
-	CFLAGS="$CFLAGS -O2 -pg -g"
+	CFLAGS="$CFLAGS -O2 -pg -g -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE"
 	LDFLAGS="$LDFLAGS -pg -g"
 else
- 	CFLAGS="$CFLAGS -O2 -fomit-frame-pointer"
+ 	CFLAGS="$CFLAGS -O2 -fomit-frame-pointer -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE"
 fi
 
 # Check whether --enable-mp3sound or --disable-mp3sound was given.
